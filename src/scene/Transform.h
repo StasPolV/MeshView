@@ -5,6 +5,13 @@
 
 struct Transform 
 {
+	Transform(const glm::vec3& position = glm::vec3(0.0f), const glm::vec3& rotation = glm::vec3(0.0f), const glm::vec3& scale = glm::vec3(1.0f))
+	{
+		this->position = position;
+		this->rotation = rotation;
+		this->scale = scale;
+	}
+
 	glm::mat4 GetModelMatrix() 
 	{
 		glm::mat4 model{ 1.0f };

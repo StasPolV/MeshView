@@ -10,6 +10,7 @@
 #include "../scene/lights/SpotLight.h"
 #include "../scene/lights/PointLight.h"
 #include "../scene/Material.h"
+#include "../scene/Scene.h"
 
 #include <memory>
 #include <vector>
@@ -20,7 +21,7 @@ class Renderer
 {
 public:
 	void Initialize();
-	void Render(const Camera* camera, float aspect_ratio);
+	void Render(const Scene* scene, const Camera* camera, float aspect_ratio);
 	void Shutdown();
 
 private:
@@ -28,14 +29,4 @@ private:
 
 	std::unique_ptr<Shader> m_model_shader;
 	std::unique_ptr<Shader> m_light_shader;
-
-
-	std::vector<Model> m_models;
-	std::vector<std::shared_ptr<Texture>> m_textures;
-
-	DirLight m_dir_light;
-	std::vector<PointLight> m_point_lights;
-	std::vector<SpotLight> m_spot_lights;
-
-	std::vector<std::shared_ptr<Material>> m_materials;
 };

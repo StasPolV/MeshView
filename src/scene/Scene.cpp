@@ -2,6 +2,11 @@
 
 #include <algorithm>
 
+Scene::Scene() 
+{
+
+}
+
 void Scene::AddObject(SceneObject object) 
 {
 	uint32_t id = m_next_id++;
@@ -46,4 +51,34 @@ void Scene::DeleteSpotLight(std::size_t index)
 void Scene::SetDirLight(const DirLight& light) 
 {
 	m_dir_light = light;
+}
+
+void Scene::SetLightMesh(std::unique_ptr<Mesh> mesh)
+{
+	m_light_mesh = std::move(mesh);
+}
+
+const Mesh* Scene::GetLightMesh() const
+{
+	return m_light_mesh.get();
+}
+
+const std::vector<SceneObject>& Scene::GetObjects() const 
+{
+	return m_scene_objects;
+}
+
+const std::vector<PointLight>& Scene::GetPointLights() const 
+{
+	return m_point_lights;
+}
+
+const std::vector<SpotLight>& Scene::GetSpotLights() const 
+{
+	return m_spot_lights;
+}
+
+const DirLight& Scene::GetDirLight() const 
+{
+	return m_dir_light;
 }

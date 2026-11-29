@@ -9,10 +9,16 @@
 class SceneObject 
 {
 public:
-	SceneObject(const std::string& name, std::shared_ptr<Model> model);
+	SceneObject(const std::string& name, std::shared_ptr<Model> model, const Transform& transform = {});
 
+	void SetTransform(const Transform& t);
 	void SetId(uint32_t id);
 	uint32_t Id() const;
+
+	bool IsVisible() const;
+
+	Transform GetTransform() const;
+	std::shared_ptr<Model> GetModel() const;
 
 private:
 	uint32_t m_id;

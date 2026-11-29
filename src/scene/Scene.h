@@ -12,6 +12,8 @@
 class Scene 
 {
 public:
+	Scene();
+
 	void AddObject(SceneObject object);
 	void DeleteObject(uint32_t id);
 
@@ -23,6 +25,15 @@ public:
 	void DeleteSpotLight(std::size_t index);
 
 	void SetDirLight(const DirLight& light);
+
+	void SetLightMesh(std::unique_ptr<Mesh> mesh);
+	const Mesh* GetLightMesh() const;
+
+	const std::vector<SceneObject>& GetObjects() const;
+	const std::vector<PointLight>& GetPointLights() const;
+	const std::vector<SpotLight>& GetSpotLights() const;
+	const DirLight& GetDirLight() const;
+
 private:
 	uint32_t m_next_id = 1;
 
@@ -31,4 +42,6 @@ private:
 	DirLight m_dir_light;
 	std::vector<PointLight> m_point_lights;
 	std::vector<SpotLight> m_spot_lights;
+
+	std::unique_ptr<Mesh> m_light_mesh;
 };
