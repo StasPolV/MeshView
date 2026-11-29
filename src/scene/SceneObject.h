@@ -1,0 +1,25 @@
+#pragma once
+
+#include <cstdlib>
+#include <string>
+#include <memory>
+#include "Transform.h"
+#include "Model.h"
+
+class SceneObject 
+{
+public:
+	SceneObject(const std::string& name, std::shared_ptr<Model> model);
+
+	void SetId(uint32_t id);
+	uint32_t Id() const;
+
+private:
+	uint32_t m_id;
+	std::string m_name;
+
+	Transform m_transform;
+
+	std::shared_ptr<Model> m_model;
+	bool m_visible = true;
+};
