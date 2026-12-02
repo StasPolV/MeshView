@@ -50,6 +50,11 @@ void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manag
         glm::vec3(1.0f, 1.5f, -6.0f)
     };
 
+    auto cube = std::make_shared<Model>(PrimitiveFactory::CreateCube(3.0f, 3.0f, 3.0f), gold);
+    auto torus = std::make_shared<Model>(PrimitiveFactory::CreateTorus(), gold);
+    auto plane = std::make_shared<Model>(PrimitiveFactory::CreatePlane(), gold);
+    auto sphere = std::make_shared<Model>(PrimitiveFactory::CreateSphere(), gold);
+
     // Scene Objects
     SceneObject obj_1("gold_cube", gold_cube, Transform(model_global_positions[0]));
     SceneObject obj_2("marble_pyramid", marble_pyramid, Transform(model_global_positions[1]));
@@ -59,12 +64,21 @@ void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manag
     SceneObject obj_5("starfighter", starfighter, Transform(model_global_positions[4]));
     SceneObject obj_6("treasure_chest", treasure_chest, Transform(model_global_positions[5]));
 
+    SceneObject obj_7("Test_cube", cube, Transform(glm::vec3(0.0f, 10.0f, -1.0f)));
+    SceneObject obj_8("Test_torus", torus, Transform(glm::vec3(3.0f, 10.0f, -1.0f)));
+    SceneObject obj_9("Test_plane", plane, Transform(glm::vec3(6.0f, 10.0f, -1.0f)));
+    SceneObject obj_10("Test_sphere", sphere, Transform(glm::vec3(9.0f, 10.0f, -1.0f)));
+
     scene.AddObject(obj_1);
     scene.AddObject(obj_2);
     scene.AddObject(obj_3);
     scene.AddObject(obj_4);
     scene.AddObject(obj_5);
     scene.AddObject(obj_6);
+    scene.AddObject(obj_7);
+    scene.AddObject(obj_8);
+    scene.AddObject(obj_9);
+    scene.AddObject(obj_10);
 
     glm::vec3 point_light_positions[] = {
         glm::vec3(3.0f,  3.0f,  3.0f),
