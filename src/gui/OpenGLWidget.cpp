@@ -41,7 +41,9 @@ void OpenGLWidget::initializeGL()
 
     m_renderer->Initialize();
 
-    SceneBuilder::BuildDefaultScene(*m_scene);
+    m_texture_manager = std::make_unique<TextureManager>();
+
+    SceneBuilder::BuildDefaultScene(*m_scene, *m_texture_manager);
 
     m_timer.start();
 }

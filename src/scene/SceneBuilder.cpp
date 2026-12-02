@@ -4,27 +4,28 @@
 #include <QDir>
 #include <QCoreApplication>
 
-void SceneBuilder::BuildDefaultScene(Scene& scene) 
+#include "../resources/TextureManager.h"
+
+void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manager)
 {
 	QDir app_dir(QCoreApplication::applicationDirPath());
 
     // Textures
-    auto dark_wood_diffuse = std::make_shared<Texture>(app_dir.filePath("assets/textures/dark_wood_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
+
+    auto dark_wood_diffuse = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
         GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
-    auto dark_wood_specular = std::make_shared<Texture>(app_dir.filePath("assets/textures/dark_wood_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
+    auto dark_wood_specular = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
         GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
 
-    auto gold_diffuse = std::make_shared<Texture>(app_dir.filePath("assets/textures/gold_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
+    auto gold_diffuse = texture_manager.Load(app_dir.filePath("assets/textures/gold_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
         GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
-    auto gold_specular = std::make_shared<Texture>(app_dir.filePath("assets/textures/gold_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
-        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
-
-    auto marble_diffuse = std::make_shared<Texture>(app_dir.filePath("assets/textures/marble_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
-        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
-    auto marble_specular = std::make_shared<Texture>(app_dir.filePath("assets/textures/marble_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
+    auto gold_specular = texture_manager.Load(app_dir.filePath("assets/textures/gold_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
         GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
 
-    // TODO: create TextureManager
+    auto marble_diffuse = texture_manager.Load(app_dir.filePath("assets/textures/marble_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
+        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
+    auto marble_specular = texture_manager.Load(app_dir.filePath("assets/textures/marble_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
+        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
 
     // Materials
     auto dark_wood = std::make_shared<Material>(dark_wood_diffuse, dark_wood_specular, 32.0f);
@@ -36,9 +37,9 @@ void SceneBuilder::BuildDefaultScene(Scene& scene)
     auto marble_pyramid = std::make_shared<Model>(PrimitiveFactory::CreatePyramid(), marble);
     auto dark_wood_octahedron = std::make_shared<Model>(PrimitiveFactory::CreateOctahedron(), dark_wood);
 
-    auto scrap_robot = std::make_shared<Model>(app_dir.filePath("assets/models/scrap_robot.obj").toStdString(), *dark_wood.get());
-    auto starfighter = std::make_shared<Model>(app_dir.filePath("assets/models/starfighter.obj").toStdString(), *dark_wood.get());
-    auto treasure_chest= std::make_shared<Model>(app_dir.filePath("assets/models/treasure_chest.obj").toStdString(), *dark_wood.get());
+    auto scrap_robot = std::make_shared<Model>(app_dir.filePath("assets/models/scrap_robot.obj").toStdString(), *dark_wood.get(), texture_manager);
+    auto starfighter = std::make_shared<Model>(app_dir.filePath("assets/models/starfighter.obj").toStdString(), *dark_wood.get(), texture_manager);
+    auto treasure_chest= std::make_shared<Model>(app_dir.filePath("assets/models/treasure_chest.obj").toStdString(), *dark_wood.get(), texture_manager);
 
     glm::vec3 model_global_positions[] = {
         glm::vec3(0.0f),

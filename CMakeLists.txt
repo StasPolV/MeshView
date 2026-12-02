@@ -61,7 +61,8 @@ add_executable(MeshView src/main.cpp src/gui/MainWindow.h src/gui/MainWindow.cpp
 						src/renderer/Texture.h src/renderer/Texture.cpp src/scene/lights/Light.h src/scene/lights/DirLight.h 
 						src/scene/lights/PointLight.h src/scene/lights/SpotLight.h src/scene/Material.h src/scene/SceneObject.h
 						src/scene/Transform.h src/scene/SceneObject.cpp src/scene/Scene.h src/scene/Scene.cpp
-						src/scene/PrimitiveFactory.h src/scene/PrimitiveFactory.cpp src/scene/SceneBuilder.h src/scene/SceneBuilder.cpp)
+						src/scene/PrimitiveFactory.h src/scene/PrimitiveFactory.cpp src/scene/SceneBuilder.h src/scene/SceneBuilder.cpp
+						src/core/ResourceCache.h src/resources/TextureManager.h src/resources/TextureManager.cpp)
 
 target_link_libraries(MeshView PRIVATE Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets glad glm assimp_prebuilt stb_image)
 

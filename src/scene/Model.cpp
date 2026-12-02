@@ -6,9 +6,9 @@
 #include <utility>
 #include <filesystem>
 
-Model::Model(const std::string& path, const Material& default_material)
+Model::Model(const std::string& path, const Material& default_material, TextureManager& texture_manager)
 {
-	LoadModel(path, default_material);
+	LoadModel(path, default_material, texture_manager);
 }
 
 Model::Model(Mesh mesh, std::shared_ptr<Material> material) 
@@ -17,7 +17,7 @@ Model::Model(Mesh mesh, std::shared_ptr<Material> material)
 	m_materials.push_back(material);
 }
 
-void Model::LoadModel(const std::string& path, const Material& default_material)
+void Model::LoadModel(const std::string& path, const Material& default_material, TextureManager& texture_manager)
 {
 	Assimp::Importer importer;
 
@@ -32,22 +32,22 @@ void Model::LoadModel(const std::string& path, const Material& default_material)
 
 	m_directory = std::filesystem::absolute(path).parent_path().string();
 
-	LoadMaterials(scene, default_material);
+	LoadMaterials(scene, default_material, texture_manager);
 
 	ProcessNode(scene->mRootNode, scene);
 }
 
-void Model::LoadMaterials(const aiScene* scene, const Material& default_material) 
+void Model::LoadMaterials(const aiScene* scene, const Material& default_material, TextureManager& texture_manager)
 {
 	m_materials.reserve(scene->mNumMaterials);
 
 	for (int i = 0; i < scene->mNumMaterials; ++i) 
 	{
-		m_materials.push_back(ProcessMaterial(scene->mMaterials[i], default_material));
+		m_materials.push_back(ProcessMaterial(scene->mMaterials[i], default_material, texture_manager));
 	}
 }
 
-std::shared_ptr<Material> Model::ProcessMaterial(const aiMaterial* material, const Material& default_material) 
+std::shared_ptr<Material> Model::ProcessMaterial(const aiMaterial* material, const Material& default_material, TextureManager& texture_manager)
 {
 	auto result = std::make_shared<Material>(default_material);
 
@@ -63,7 +63,7 @@ std::shared_ptr<Material> Model::ProcessMaterial(const aiMaterial* material, con
 			texture_path.C_Str()
 			).lexically_normal().string();
 
-		result->diffuse_map = std::make_shared<Texture>(
+		result->diffuse_map = texture_manager.Load(
 			full_path,
 			GL_REPEAT,
 			GL_REPEAT,
@@ -82,7 +82,7 @@ std::shared_ptr<Material> Model::ProcessMaterial(const aiMaterial* material, con
 			texture_path.C_Str()
 			).lexically_normal().string();
 
-		result->specular_map = std::make_shared<Texture>(
+		result->specular_map = texture_manager.Load(
 			full_path,
 			GL_REPEAT,
 			GL_REPEAT,
