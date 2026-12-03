@@ -1,11 +1,14 @@
 #include "MainWindow.h"
 
+#include "SceneOutliner.h"
+
 #include <QSize>
 #include <QGuiApplication>
 #include <QScreen>
 #include <QMenu>
 #include <QMenuBar>
 #include <QAction>
+#include <QDockWidget>
 
 MainWindow::MainWindow(QObject* parent) 
 {
@@ -33,11 +36,27 @@ MainWindow::MainWindow(QObject* parent)
 	QAction* add_plane = add_menu->addAction("Plane");
 	QAction* add_point_light = add_menu->addAction("Point Light");
 
+
+	QDockWidget* outliner_dock = new QDockWidget("Outliner", this);
+	outliner_dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+	outliner_dock->setObjectName("outliner_dock");
+
+	QMenu* view_menu = bar->addMenu("View");
+	view_menu->addAction(outliner_dock->toggleViewAction());
+
 	QScreen* screen = QGuiApplication::primaryScreen();
 	QSize screen_size = screen->size();
 	resize(screen_size);
 
-	m_openGl = new OpenGLWidget(screen_size.width(), screen_size.height(), this);
+	m_cur_scene = std::make_shared<Scene>();
+
+	m_openGl = new OpenGLWidget(m_cur_scene, screen_size.width(), screen_size.height(), this);
+
+	m_outliner = new SceneOutliner(m_cur_scene, outliner_dock);
+	outliner_dock->setWidget(m_outliner);
+	addDockWidget(Qt::RightDockWidgetArea, outliner_dock);
+
+	resizeDocks({ outliner_dock }, { 300 }, Qt::Horizontal);
 
 	setCentralWidget(m_openGl);
 }
