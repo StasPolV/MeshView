@@ -2,7 +2,8 @@
 
 #include <algorithm>
 
-Scene::Scene() 
+Scene::Scene(QObject* parent)
+	: QObject(parent)
 {
 
 }
@@ -14,6 +15,8 @@ void Scene::AddObject(SceneObject object)
 	object.SetId(id);
 
 	m_scene_objects.push_back(std::move(object));
+
+	emit ObjectAdded(m_scene_objects.back());
 }
 
 void Scene::DeleteObject(uint32_t id) 

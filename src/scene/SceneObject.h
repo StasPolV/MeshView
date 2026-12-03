@@ -5,6 +5,7 @@
 #include <memory>
 #include "Transform.h"
 #include "Model.h"
+#include <string_view>
 
 class SceneObject 
 {
@@ -19,6 +20,7 @@ public:
 
 	Transform GetTransform() const;
 	std::shared_ptr<Model> GetModel() const;
+	std::string_view GetName() const;
 
 private:
 	uint32_t m_id;

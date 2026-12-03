@@ -56,6 +56,8 @@ MainWindow::MainWindow(QObject* parent)
 	outliner_dock->setWidget(m_outliner);
 	addDockWidget(Qt::RightDockWidgetArea, outliner_dock);
 
+	connect(m_cur_scene.get(), &Scene::ObjectAdded, m_outliner, &SceneOutliner::AddObject);
+
 	resizeDocks({ outliner_dock }, { 300 }, Qt::Horizontal);
 
 	setCentralWidget(m_openGl);

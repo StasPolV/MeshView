@@ -35,3 +35,8 @@ std::shared_ptr<Model> SceneObject::GetModel() const
 {
 	return m_model;
 }
+
+std::string_view SceneObject::GetName() const 
+{
+	return m_name;
+}

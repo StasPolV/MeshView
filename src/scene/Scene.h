@@ -6,13 +6,18 @@
 #include "lights/SpotLight.h"
 #include "lights/Light.h"
 
+#include <QObject>
 #include <vector>
 #include <cstdlib>
 
-class Scene 
+class Scene : public QObject
 {
+	Q_OBJECT
+signals:
+	void ObjectAdded(const SceneObject& obj);
+
 public:
-	Scene();
+	Scene(QObject* parent = nullptr);
 
 	void AddObject(SceneObject object);
 	void DeleteObject(uint32_t id);
