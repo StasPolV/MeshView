@@ -13,7 +13,9 @@ namespace
     {
         if (!std::isfinite(value) || value <= 0.0f)
         {
-            return;
+            throw std::invalid_argument(
+                "Value must be finite and positive"
+            );
         }
     }
 
