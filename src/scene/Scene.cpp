@@ -21,8 +21,40 @@ void Scene::AddObject(SceneObject object)
 
 void Scene::DeleteObject(uint32_t id) 
 {
-	std::erase_if(m_scene_objects, [id](const SceneObject& obj) {
+	auto count = std::erase_if(m_scene_objects, [id](const SceneObject& obj) {
 		return obj.Id() == id; });
+
+	if (count > 0) 
+	{
+		emit ObjectDeleted(id);
+	}
+}
+
+void Scene::DeleteObjects(const std::vector<uint32_t>& ids) 
+{
+	if (ids.empty()) 
+	{
+		return;
+	}
+
+	std::vector<uint32_t> deleted_ids;
+
+	std::erase_if(m_scene_objects,
+		[&ids, &deleted_ids](const SceneObject& obj)
+		{
+			if (std::find(ids.begin(), ids.end(), obj.Id()) != ids.end())
+			{
+				deleted_ids.push_back(obj.Id());
+				return true;
+			}
+
+			return false;
+		});
+
+	if (!deleted_ids.empty()) 
+	{
+		emit ObjectsDeleted(deleted_ids);
+	}
 }
 
 void Scene::AddPointLight(const PointLight& light) 

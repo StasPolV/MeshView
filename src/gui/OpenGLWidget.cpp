@@ -89,7 +89,10 @@ void OpenGLWidget::keyReleaseEvent(QKeyEvent* event)
     if (!event->isAutoRepeat()) 
     {
         m_pressed_keys.erase(event->key());
-        m_camera->SetSpeed(m_camera->Speed() * 2.0f);
+        if (event->key() == Qt::Key_Shift) 
+        {
+            m_camera->SetSpeed(m_camera->Speed() * 2.0f);
+        }
     }
 
     QOpenGLWidget::keyReleaseEvent(event);

@@ -6,8 +6,14 @@
 
 class SceneOutliner : public QWidget 
 {
+	Q_OBJECT
+signals:
+	void DeleteRequested(std::vector<uint32_t> ids);
+
 public slots:
 	void AddObject(const SceneObject& obj);
+	void DeleteObject(uint32_t id);
+	void DeleteObjects(const std::vector<uint32_t>& ids);
 
 public:
 	SceneOutliner(std::shared_ptr<Scene> scene, QWidget* parent = nullptr);

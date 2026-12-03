@@ -57,6 +57,14 @@ MainWindow::MainWindow(QObject* parent)
 	addDockWidget(Qt::RightDockWidgetArea, outliner_dock);
 
 	connect(m_cur_scene.get(), &Scene::ObjectAdded, m_outliner, &SceneOutliner::AddObject);
+	connect(m_outliner, &SceneOutliner::DeleteRequested, m_openGl, [this](const std::vector<uint32_t>& ids) {
+		m_openGl->makeCurrent();
+		m_cur_scene->DeleteObjects(ids);
+		m_openGl->doneCurrent();
+		m_openGl->update();
+		});
+	connect(m_cur_scene.get(), &Scene::ObjectDeleted, m_outliner, &SceneOutliner::DeleteObject);
+	connect(m_cur_scene.get(), &Scene::ObjectsDeleted, m_outliner, &SceneOutliner::DeleteObjects);
 
 	resizeDocks({ outliner_dock }, { 300 }, Qt::Horizontal);
 

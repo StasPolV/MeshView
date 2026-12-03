@@ -15,12 +15,15 @@ class Scene : public QObject
 	Q_OBJECT
 signals:
 	void ObjectAdded(const SceneObject& obj);
+	void ObjectDeleted(uint32_t id);
+	void ObjectsDeleted(const std::vector<uint32_t>& ids);
 
 public:
 	Scene(QObject* parent = nullptr);
 
 	void AddObject(SceneObject object);
 	void DeleteObject(uint32_t id);
+	void DeleteObjects(const std::vector<uint32_t>& ids);
 
 	void AddPointLight(const PointLight& light);
 	void AddSpotLight(const SpotLight& light);
