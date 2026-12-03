@@ -26,6 +26,8 @@ class OpenGLWidget : public QOpenGLWidget
 public:
 	OpenGLWidget(std::shared_ptr<Scene> scene, float screen_width, float screen_height, QWidget* parent = nullptr);
 
+	void SetScene(std::shared_ptr<Scene> new_scene);
+
 protected:
 	void initializeGL() override;
 	void resizeGL(int w, int h) override;

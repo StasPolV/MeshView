@@ -12,9 +12,12 @@ class SceneOutliner;
 class MainWindow : public QMainWindow 
 {
 public:
-	MainWindow(QObject* parent = nullptr);
+	MainWindow(QWidget* parent = nullptr);
 
 private:
+	void ConnectSceneSignals();
+	void NewScene();
+
 	OpenGLWidget* m_openGl;
 
 	std::shared_ptr<Scene> m_cur_scene;

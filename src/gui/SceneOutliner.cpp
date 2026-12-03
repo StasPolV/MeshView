@@ -90,3 +90,9 @@ void SceneOutliner::DeleteObjects(const std::vector<uint32_t>& ids)
 		DeleteObject(id);
 	}
 }
+
+void SceneOutliner::SetScene(std::shared_ptr<Scene> new_scene) 
+{
+	m_cur_scene = std::move(new_scene);
+	Rebuild();
+}

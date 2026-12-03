@@ -15,6 +15,8 @@ public slots:
 	void DeleteObject(uint32_t id);
 	void DeleteObjects(const std::vector<uint32_t>& ids);
 
+	void SetScene(std::shared_ptr<Scene> new_scene);
+
 public:
 	SceneOutliner(std::shared_ptr<Scene> scene, QWidget* parent = nullptr);
 	void Rebuild();

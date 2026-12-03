@@ -10,7 +10,7 @@
 #include <QAction>
 #include <QDockWidget>
 
-MainWindow::MainWindow(QObject* parent) 
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
 {
 	setObjectName("MainWindow");
 	setWindowTitle("MeshView");
@@ -56,17 +56,42 @@ MainWindow::MainWindow(QObject* parent)
 	outliner_dock->setWidget(m_outliner);
 	addDockWidget(Qt::RightDockWidgetArea, outliner_dock);
 
-	connect(m_cur_scene.get(), &Scene::ObjectAdded, m_outliner, &SceneOutliner::AddObject);
 	connect(m_outliner, &SceneOutliner::DeleteRequested, m_openGl, [this](const std::vector<uint32_t>& ids) {
 		m_openGl->makeCurrent();
+
 		m_cur_scene->DeleteObjects(ids);
+
 		m_openGl->doneCurrent();
 		m_openGl->update();
 		});
-	connect(m_cur_scene.get(), &Scene::ObjectDeleted, m_outliner, &SceneOutliner::DeleteObject);
-	connect(m_cur_scene.get(), &Scene::ObjectsDeleted, m_outliner, &SceneOutliner::DeleteObjects);
+	ConnectSceneSignals();
+
+	// Actions
+	connect(new_scene, &QAction::triggered, this, &MainWindow::NewScene);
 
 	resizeDocks({ outliner_dock }, { 300 }, Qt::Horizontal);
 
 	setCentralWidget(m_openGl);
+}
+
+void MainWindow::NewScene() 
+{
+	m_openGl->makeCurrent();
+
+	disconnect(m_cur_scene.get(), nullptr, m_outliner, nullptr);
+	m_cur_scene = std::make_shared<Scene>();
+	m_openGl->SetScene(m_cur_scene);
+	m_outliner->SetScene(m_cur_scene);
+
+	ConnectSceneSignals();
+
+	m_openGl->doneCurrent();
+	m_openGl->update();
+}
+
+void MainWindow::ConnectSceneSignals() 
+{
+	connect(m_cur_scene.get(), &Scene::ObjectAdded, m_outliner, &SceneOutliner::AddObject);
+	connect(m_cur_scene.get(), &Scene::ObjectDeleted, m_outliner, &SceneOutliner::DeleteObject);
+	connect(m_cur_scene.get(), &Scene::ObjectsDeleted, m_outliner, &SceneOutliner::DeleteObjects);
 }

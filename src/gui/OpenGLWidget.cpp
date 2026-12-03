@@ -171,3 +171,8 @@ void OpenGLWidget::focusInEvent(QFocusEvent* event)
 
     QCursor::setPos(mapToGlobal(rect().center()));
 }
+
+void OpenGLWidget::SetScene(std::shared_ptr<Scene> new_scene) 
+{
+    m_cur_scene = std::move(new_scene);
+}
