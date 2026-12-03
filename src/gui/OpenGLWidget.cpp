@@ -37,13 +37,13 @@ void OpenGLWidget::initializeGL()
 
     m_camera = std::make_unique<Camera>(glm::vec3(0.0f, 0.0f, 3.0f));
 
-    m_scene = std::make_unique<Scene>();
+    m_current_scene = std::make_unique<Scene>();
 
     m_renderer->Initialize();
 
     m_texture_manager = std::make_unique<TextureManager>();
 
-    SceneBuilder::BuildDefaultScene(*m_scene, *m_texture_manager);
+    SceneBuilder::BuildDefaultScene(*m_current_scene, *m_texture_manager);
 
     m_timer.start();
 }
@@ -64,7 +64,7 @@ void OpenGLWidget::paintGL()
 
     ProcessInput();
 
-    m_renderer->Render(m_scene.get(), m_camera.get(), m_screen_size.width / m_screen_size.height);
+    m_renderer->Render(m_current_scene.get(), m_camera.get(), m_screen_size.width / m_screen_size.height);
 
     update();
 }
