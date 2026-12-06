@@ -78,6 +78,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
 			emit ImportModel(file_path.toStdString());
 		}
 		});
+	connect(exit, &QAction::triggered, this, &MainWindow::close);
+
 	connect(this, &MainWindow::ImportModel, m_openGl, &OpenGLWidget::ImportModel);
 
 	resizeDocks({ outliner_dock }, { 300 }, Qt::Horizontal);
