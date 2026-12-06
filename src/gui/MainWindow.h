@@ -15,6 +15,9 @@ class MainWindow : public QMainWindow
 
 signals:
 	void ImportModel(const std::string& file_path);
+	void PrimitiveCreateClicked(const std::string& prim_type);
+	void LightCreateClicked(const std::string& light_type);
+
 public:
 	MainWindow(QWidget* parent = nullptr);
 

@@ -79,7 +79,24 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
 		}
 		});
 	connect(exit, &QAction::triggered, this, &MainWindow::close);
+	connect(add_cube, &QAction::triggered, this, [this]() {
+		emit PrimitiveCreateClicked("cube");
+		});
+	connect(add_sphere, &QAction::triggered, this, [this]() {
+		emit PrimitiveCreateClicked("sphere");
+		});
+	connect(add_cylinder, &QAction::triggered, this, [this]() {
+		emit PrimitiveCreateClicked("cylinder");
+		});
+	connect(add_plane, &QAction::triggered, this, [this]() {
+		emit PrimitiveCreateClicked("plane");
+		});
+	connect(add_point_light, &QAction::triggered, this, [this]() {
+		emit LightCreateClicked("point");
+		});
 
+	connect(this, &MainWindow::LightCreateClicked, m_openGl, &OpenGLWidget::CreateLight);
+	connect(this, &MainWindow::PrimitiveCreateClicked, m_openGl, &OpenGLWidget::CreatePrimitive);
 	connect(this, &MainWindow::ImportModel, m_openGl, &OpenGLWidget::ImportModel);
 
 	resizeDocks({ outliner_dock }, { 300 }, Qt::Horizontal);

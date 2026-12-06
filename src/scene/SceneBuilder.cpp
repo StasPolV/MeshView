@@ -188,3 +188,63 @@ void SceneBuilder::ImportModelOnScene(Scene& scene, const std::string& model_pat
     SceneObject obj(obj_name, model, Transform(glm::vec3(0.0f))); // TODO: think about naming
     scene.AddObject(obj);
 }
+
+void SceneBuilder::AddPrimitiveOnScene(Scene& scene, const std::string& prim_type, TextureManager& texture_manager) 
+{
+    // TODO: create and save materials in one place (create MaterialManager)
+    QDir app_dir(QCoreApplication::applicationDirPath());
+
+    auto dark_wood_diffuse = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
+        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
+    auto dark_wood_specular = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
+        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
+    auto dark_wood = std::make_shared<Material>(dark_wood_diffuse, dark_wood_specular, 32.0f);
+
+    std::shared_ptr<Model> prim;
+    std::string name;
+
+    if (prim_type == "cube")
+    {
+        prim = std::make_shared<Model>(PrimitiveFactory::CreateCube(), dark_wood);
+        name = "Cube";
+    }
+    else if (prim_type == "sphere")
+    {
+        prim = std::make_shared<Model>(PrimitiveFactory::CreateSphere(), dark_wood);
+        name = "Sphere";
+    }
+    else if (prim_type == "cylinder")
+    {
+        prim = std::make_shared<Model>(PrimitiveFactory::CreateCylinder(), dark_wood);
+        name = "Cylinder";
+    }
+    else if (prim_type == "plane")
+    {
+        prim = std::make_shared<Model>(PrimitiveFactory::CreatePlane(), dark_wood);
+        name = "Plane";
+    }
+
+    SceneObject obj(name, prim, Transform(glm::vec3(0.0f)));
+    scene.AddObject(obj);
+}
+
+void SceneBuilder::AddLightOnScene(Scene& scene, const std::string& light_type) 
+{
+    glm::vec3 light_color(1.0f);
+    if (light_type == "point") 
+    {
+        PointLight light;
+
+        light.position = glm::vec3(0.0f);
+
+        light.ambient = light_color * 0.02f;
+        light.diffuse = light_color * 0.8f;
+        light.specular = light_color * 1.0f;
+
+        light.constant = 1.0f;
+        light.linear = 0.09f;
+        light.quadratic = 0.032f;
+
+        scene.AddPointLight(light);
+    }
+}

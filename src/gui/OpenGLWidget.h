@@ -27,6 +27,9 @@ class OpenGLWidget : public QOpenGLWidget
 
 public slots:
 	void ImportModel(const std::string& file_path);
+	void CreatePrimitive(const std::string& prim_type);
+	void CreateLight(const std::string& light_type);
+
 public:
 	OpenGLWidget(std::shared_ptr<Scene> scene, float screen_width, float screen_height, QWidget* parent = nullptr);
 

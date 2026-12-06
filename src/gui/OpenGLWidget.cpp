@@ -75,6 +75,22 @@ void OpenGLWidget::ImportModel(const std::string& file_path)
     update();
 }
 
+void OpenGLWidget::CreatePrimitive(const std::string& prim_type) 
+{
+    makeCurrent();
+    SceneBuilder::AddPrimitiveOnScene(*m_cur_scene, prim_type, *m_texture_manager);
+    doneCurrent();
+    update();
+}
+
+void OpenGLWidget::CreateLight(const std::string& light_type) 
+{
+    makeCurrent();
+    SceneBuilder::AddLightOnScene(*m_cur_scene, light_type);
+    doneCurrent();
+    update();
+}
+
 void OpenGLWidget::keyPressEvent(QKeyEvent* event)
 {
     if (event->key() == Qt::Key_Escape)
