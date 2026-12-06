@@ -8,21 +8,50 @@ Scene::Scene(QObject* parent)
 
 }
 
+void Scene::GenerateUniqueName(SceneObject& obj) 
+{
+	std::string base_name = static_cast<std::string>(obj.GetName());
+	std::string new_name = base_name;
+
+	uint32_t counter = 1;
+	while (m_object_names.contains(new_name)) 
+	{
+		if (counter > 1) 
+		{
+			new_name[new_name.size() - 1] = std::to_string(counter++)[0];
+		}
+		else 
+		{
+			new_name = new_name + "_" + std::to_string(counter++);
+		}
+	}
+
+	obj.SetName(new_name);
+	m_object_names.insert(new_name);
+}
+
 void Scene::AddObject(SceneObject object) 
 {
 	uint32_t id = m_next_id++;
 
 	object.SetId(id);
 
+	GenerateUniqueName(object);
+
 	m_scene_objects.push_back(std::move(object));
 
 	emit ObjectAdded(m_scene_objects.back());
 }
 
-void Scene::DeleteObject(uint32_t id) 
+void Scene::DeleteObject(uint32_t id)
 {
-	auto count = std::erase_if(m_scene_objects, [id](const SceneObject& obj) {
-		return obj.Id() == id; });
+	auto count = std::erase_if(m_scene_objects, [this, id](const SceneObject& obj) {
+		bool success = (obj.Id() == id);
+		if (success) 
+		{
+			m_object_names.erase(static_cast<std::string>(obj.GetName()));
+		}
+		return success; });
 
 	if (count > 0) 
 	{
@@ -40,10 +69,11 @@ void Scene::DeleteObjects(const std::vector<uint32_t>& ids)
 	std::vector<uint32_t> deleted_ids;
 
 	std::erase_if(m_scene_objects,
-		[&ids, &deleted_ids](const SceneObject& obj)
+		[this, &ids, &deleted_ids](const SceneObject& obj)
 		{
 			if (std::find(ids.begin(), ids.end(), obj.Id()) != ids.end())
 			{
+				m_object_names.erase(static_cast<std::string>(obj.GetName()));
 				deleted_ids.push_back(obj.Id());
 				return true;
 			}

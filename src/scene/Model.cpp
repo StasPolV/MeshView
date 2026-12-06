@@ -30,7 +30,7 @@ void Model::LoadModel(const std::string& path, const Material& default_material,
 	m_meshes.clear();
 	m_materials.clear();
 
-	m_directory = std::filesystem::absolute(path).parent_path().string();
+	m_directory = std::filesystem::absolute(path).parent_path().generic_string();
 
 	LoadMaterials(scene, default_material, texture_manager);
 
@@ -61,7 +61,7 @@ std::shared_ptr<Material> Model::ProcessMaterial(const aiMaterial* material, con
 		std::string full_path = (
 			std::filesystem::path(m_directory) /
 			texture_path.C_Str()
-			).lexically_normal().string();
+			).lexically_normal().generic_string();
 
 		result->diffuse_map = texture_manager.Load(
 			full_path,
@@ -80,7 +80,7 @@ std::shared_ptr<Material> Model::ProcessMaterial(const aiMaterial* material, con
 		std::string full_path = (
 			std::filesystem::path(m_directory) /
 			texture_path.C_Str()
-			).lexically_normal().string();
+			).lexically_normal().generic_string();
 
 		result->specular_map = texture_manager.Load(
 			full_path,

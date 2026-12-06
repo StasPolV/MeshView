@@ -14,6 +14,7 @@ public:
 
 	void SetTransform(const Transform& t);
 	void SetId(uint32_t id);
+	void SetName(const std::string& name);
 	uint32_t Id() const;
 
 	bool IsVisible() const;

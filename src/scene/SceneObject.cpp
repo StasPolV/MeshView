@@ -16,6 +16,11 @@ void SceneObject::SetTransform(const Transform& t)
 	m_transform = t;
 }
 
+void SceneObject::SetName(const std::string& name) 
+{
+	m_name = name;
+}
+
 uint32_t SceneObject::Id() const 
 {
 	return m_id;

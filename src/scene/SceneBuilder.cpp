@@ -11,7 +11,6 @@ void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manag
 	QDir app_dir(QCoreApplication::applicationDirPath());
 
     // Textures
-
     auto dark_wood_diffuse = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
         GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
     auto dark_wood_specular = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
@@ -168,4 +167,24 @@ void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manag
     scene.SetLightMesh(
         std::make_unique<Mesh>(PrimitiveFactory::CreateCube())
     );
+}
+
+void SceneBuilder::ImportModelOnScene(Scene& scene, const std::string& model_path, TextureManager& texture_manager) 
+{
+    // TODO: create and save materials in one place (create MaterialManager)
+    QDir app_dir(QCoreApplication::applicationDirPath());
+
+    auto dark_wood_diffuse = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_diffuse.png").toStdString(), GL_REPEAT, GL_REPEAT,
+        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
+    auto dark_wood_specular = texture_manager.Load(app_dir.filePath("assets/textures/dark_wood_specular.png").toStdString(), GL_REPEAT, GL_REPEAT,
+        GL_NEAREST, GL_NEAREST_MIPMAP_NEAREST);
+    auto dark_wood = std::make_shared<Material>(dark_wood_diffuse, dark_wood_specular, 32.0f);
+
+    auto model = std::make_shared<Model>(model_path, *dark_wood, texture_manager);
+
+    auto it = model_path.rfind('/');
+    auto it2 = model_path.rfind('.');
+    std::string obj_name = model_path.substr(it + 1, (it2 - it - 1));
+    SceneObject obj(obj_name, model, Transform(glm::vec3(0.0f))); // TODO: think about naming
+    scene.AddObject(obj);
 }

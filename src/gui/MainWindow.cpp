@@ -9,6 +9,9 @@
 #include <QMenuBar>
 #include <QAction>
 #include <QDockWidget>
+#include <QFileDialog>
+
+#include "../scene/Model.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
 {
@@ -68,6 +71,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
 
 	// Actions
 	connect(new_scene, &QAction::triggered, this, &MainWindow::NewScene);
+	connect(import_model, &QAction::triggered, this, [this]() {
+		QString file_path = QFileDialog::getOpenFileName(this, tr("Import model"), QDir::homePath(), tr("(*.obj)"));
+		if (!file_path.isEmpty()) 
+		{
+			emit ImportModel(file_path.toStdString());
+		}
+		});
+	connect(this, &MainWindow::ImportModel, m_openGl, &OpenGLWidget::ImportModel);
 
 	resizeDocks({ outliner_dock }, { 300 }, Qt::Horizontal);
 

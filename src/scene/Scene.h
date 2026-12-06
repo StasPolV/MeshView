@@ -9,6 +9,7 @@
 #include <QObject>
 #include <vector>
 #include <cstdlib>
+#include <unordered_set>
 
 class Scene : public QObject
 {
@@ -43,9 +44,12 @@ public:
 	const DirLight& GetDirLight() const;
 
 private:
+	void GenerateUniqueName(SceneObject& obj);
+
 	uint32_t m_next_id = 1;
 
 	std::vector<SceneObject> m_scene_objects;
+	std::unordered_set<std::string> m_object_names;
 
 	DirLight m_dir_light;
 	std::vector<PointLight> m_point_lights;

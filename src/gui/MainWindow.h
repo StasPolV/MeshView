@@ -11,6 +11,10 @@ class SceneOutliner;
 
 class MainWindow : public QMainWindow 
 {
+	Q_OBJECT
+
+signals:
+	void ImportModel(const std::string& file_path);
 public:
 	MainWindow(QWidget* parent = nullptr);
 

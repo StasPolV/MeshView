@@ -67,6 +67,14 @@ void OpenGLWidget::paintGL()
     update();
 }
 
+void OpenGLWidget::ImportModel(const std::string& file_path) 
+{
+    makeCurrent();
+    SceneBuilder::ImportModelOnScene(*m_cur_scene, file_path, *m_texture_manager);
+    doneCurrent();
+    update();
+}
+
 void OpenGLWidget::keyPressEvent(QKeyEvent* event)
 {
     if (event->key() == Qt::Key_Escape)

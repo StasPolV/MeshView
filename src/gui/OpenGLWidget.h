@@ -23,6 +23,10 @@ struct ScreenSize
 
 class OpenGLWidget : public QOpenGLWidget
 {
+	Q_OBJECT
+
+public slots:
+	void ImportModel(const std::string& file_path);
 public:
 	OpenGLWidget(std::shared_ptr<Scene> scene, float screen_width, float screen_height, QWidget* parent = nullptr);
 
