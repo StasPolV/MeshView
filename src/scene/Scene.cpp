@@ -16,14 +16,7 @@ void Scene::GenerateUniqueName(SceneObject& obj)
 	uint32_t counter = 1;
 	while (m_object_names.contains(new_name)) 
 	{
-		if (counter > 1) 
-		{
-			new_name[new_name.size() - 1] = std::to_string(counter++)[0];
-		}
-		else 
-		{
-			new_name = new_name + "_" + std::to_string(counter++);
-		}
+		new_name = std::format("{}_{}", base_name, counter++);
 	}
 
 	obj.SetName(new_name);
