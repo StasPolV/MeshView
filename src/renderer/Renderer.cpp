@@ -38,9 +38,35 @@ void Renderer::Render(const Scene* scene, const Camera* camera, float aspect_rat
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     const auto& scene_objects = scene->GetObjects();
-    const auto& dir_light = scene->GetDirLight();
-    const auto& point_lights = scene->GetPointLights();
-    const auto& spot_lights = scene->GetSpotLights();
+    std::vector<const PointLight*> point_lights;
+    std::vector<const SpotLight*> spot_lights;
+    const DirLight* dir_light = nullptr;
+
+    for (const auto& object : scene_objects)
+    {
+        switch (object->GetType())
+        {
+        case ObjectType::PointLight:
+            point_lights.push_back(
+                static_cast<const PointLight*>(object.get())
+            );
+            break;
+
+        case ObjectType::SpotLight:
+            spot_lights.push_back(
+                static_cast<const SpotLight*>(object.get())
+            );
+            break;
+
+        case ObjectType::DirectionalLight:
+            dir_light = static_cast<const DirLight*>(object.get());
+            break;
+
+        default:
+            break;
+        }
+    }
+
 
     const int point_lights_count = static_cast<int>(
         std::min<std::size_t>(point_lights.size(), MAX_POINT_LIGHTS_COUNT));
@@ -61,27 +87,30 @@ void Renderer::Render(const Scene* scene, const Camera* camera, float aspect_rat
     m_model_shader->SetVec3("viewPos", camera->Position());
 
     // Directional Light
-    m_model_shader->SetVec3("dirLight.ambient", dir_light.ambient);
-    m_model_shader->SetVec3("dirLight.diffuse", dir_light.diffuse);
-    m_model_shader->SetVec3("dirLight.specular", dir_light.specular);
-    m_model_shader->SetVec3("dirLight.direction", dir_light.direction);
+    if (dir_light) 
+    {
+        m_model_shader->SetVec3("dirLight.ambient", dir_light->ambient);
+        m_model_shader->SetVec3("dirLight.diffuse", dir_light->diffuse);
+        m_model_shader->SetVec3("dirLight.specular", dir_light->specular);
+        m_model_shader->SetVec3("dirLight.direction", dir_light->direction);
+    }
 
     // Point Lights
     m_model_shader->SetInt("PointLightsCount", point_lights_count);
 
     for (int i = 0; i < point_lights_count; ++i)
     {
-        const PointLight& light = point_lights[i];
+        const auto* light = point_lights[i];
 
         std::string prefix = "PointLights[" + std::to_string(i) + "].";
 
-        m_model_shader->SetVec3((prefix + "ambient").c_str(), light.ambient);
-        m_model_shader->SetVec3((prefix + "diffuse").c_str(), light.diffuse);
-        m_model_shader->SetVec3((prefix + "specular").c_str(), light.specular);
-        m_model_shader->SetVec3((prefix + "position").c_str(), light.position);
-        m_model_shader->SetFloat((prefix + "constant").c_str(), light.constant);
-        m_model_shader->SetFloat((prefix + "linear").c_str(), light.linear);
-        m_model_shader->SetFloat((prefix + "quadratic").c_str(), light.quadratic);
+        m_model_shader->SetVec3((prefix + "ambient").c_str(), light->ambient);
+        m_model_shader->SetVec3((prefix + "diffuse").c_str(), light->diffuse);
+        m_model_shader->SetVec3((prefix + "specular").c_str(), light->specular);
+        m_model_shader->SetVec3((prefix + "position").c_str(), light->GetTransform().position);
+        m_model_shader->SetFloat((prefix + "constant").c_str(), light->constant);
+        m_model_shader->SetFloat((prefix + "linear").c_str(), light->linear);
+        m_model_shader->SetFloat((prefix + "quadratic").c_str(), light->quadratic);
     }
 
     // Spot Lights
@@ -89,38 +118,41 @@ void Renderer::Render(const Scene* scene, const Camera* camera, float aspect_rat
 
     for (int i = 0; i < spot_lights_count; ++i)
     {
-        const SpotLight& light = spot_lights[i];
+        const auto* light = spot_lights[i];
 
         std::string prefix = "SpotLights[" + std::to_string(i) + "].";
 
         // Camera flashlight
-        glm::vec3 position = (i == 0) ? camera->Position() : light.position;
-        glm::vec3 direction = (i == 0) ? camera->Front() : light.direction;
+        glm::vec3 position = (i == 0) ? camera->Position() : light->GetTransform().position;
+        glm::vec3 direction = (i == 0) ? camera->Front() : light->direction;
 
-        m_model_shader->SetVec3((prefix + "ambient").c_str(), light.ambient);
-        m_model_shader->SetVec3((prefix + "diffuse").c_str(), light.diffuse);
-        m_model_shader->SetVec3((prefix + "specular").c_str(), light.specular);
+        m_model_shader->SetVec3((prefix + "ambient").c_str(), light->ambient);
+        m_model_shader->SetVec3((prefix + "diffuse").c_str(), light->diffuse);
+        m_model_shader->SetVec3((prefix + "specular").c_str(), light->specular);
         m_model_shader->SetVec3((prefix + "position").c_str(), position);
         m_model_shader->SetVec3((prefix + "direction").c_str(), direction);
-        m_model_shader->SetFloat((prefix + "constant").c_str(), light.constant);
-        m_model_shader->SetFloat((prefix + "linear").c_str(), light.linear);
-        m_model_shader->SetFloat((prefix + "quadratic").c_str(), light.quadratic);
-        m_model_shader->SetFloat((prefix + "cut_off").c_str(), light.cut_off);
-        m_model_shader->SetFloat((prefix + "outer_cut_off").c_str(), light.outer_cut_off);
+        m_model_shader->SetFloat((prefix + "constant").c_str(), light->constant);
+        m_model_shader->SetFloat((prefix + "linear").c_str(), light->linear);
+        m_model_shader->SetFloat((prefix + "quadratic").c_str(), light->quadratic);
+        m_model_shader->SetFloat((prefix + "cut_off").c_str(), light->cut_off);
+        m_model_shader->SetFloat((prefix + "outer_cut_off").c_str(), light->outer_cut_off);
     }
 
     // Scene Objects
-    for (const SceneObject& object : scene_objects)
+    for (const auto& object : scene_objects)
     {
-        if (!object.IsVisible())
+        if (object->GetType() != ObjectType::Mesh)
             continue;
 
-        const auto& object_model = object.GetModel();
+        if (!object->IsVisible())
+            continue;
+
+        const auto& object_model = object->GetModel();
 
         if (!object_model)
             continue;
 
-        model = object.GetTransform().GetModelMatrix();
+        model = object->GetTransform().GetModelMatrix();
 
         m_model_shader->SetMat4("model", model);
 
@@ -133,11 +165,6 @@ void Renderer::Render(const Scene* scene, const Camera* camera, float aspect_rat
     }
 
     // Lights Visualization
-    const Mesh* light_mesh = scene->GetLightMesh();
-
-    if (!light_mesh)
-        return;
-
     m_light_shader->Use();
 
     m_light_shader->SetMat4("view", view);
@@ -146,31 +173,31 @@ void Renderer::Render(const Scene* scene, const Camera* camera, float aspect_rat
     // Point Lights Visualization
     for (int i = 0; i < point_lights_count; ++i)
     {
-        const PointLight& light = point_lights[i];
+        const auto* light = point_lights[i];
 
-        model = glm::mat4(1.0f);
-        model = glm::translate(model, light.position);
-        model = glm::scale(model, glm::vec3(0.25f));
+        m_light_shader->SetMat4("model", light->GetTransform().GetModelMatrix());
+        m_light_shader->SetVec3("LightColor", light->specular);
 
-        m_light_shader->SetMat4("model", model);
-        m_light_shader->SetVec3("LightColor", light.specular);
-
-        light_mesh->Draw();
+        auto model = light->GetModel();
+        if (model) 
+        {
+            model->Draw();
+        }
     }
 
     // Spot Lights Visualization
     for (int i = 1; i < spot_lights_count; ++i)
     {
-        const SpotLight& light = spot_lights[i];
+        const auto* light = spot_lights[i];
 
-        model = glm::mat4(1.0f);
-        model = glm::translate(model, light.position);
-        model = glm::scale(model, glm::vec3(0.25f));
+        m_light_shader->SetMat4("model", light->GetTransform().GetModelMatrix());
+        m_light_shader->SetVec3("LightColor", light->specular);
 
-        m_light_shader->SetMat4("model", model);
-        m_light_shader->SetVec3("LightColor", light.specular);
-
-        light_mesh->Draw();
+        auto model = light->GetModel();
+        if (model)
+        {
+            model->Draw();
+        }
     }
 }
 

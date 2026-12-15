@@ -55,29 +55,32 @@ void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manag
     auto sphere = std::make_shared<Model>(PrimitiveFactory::CreateSphere(), gold);
 
     // Scene Objects
-    SceneObject obj_1("gold_cube", gold_cube, Transform(model_global_positions[0]));
-    SceneObject obj_2("marble_pyramid", marble_pyramid, Transform(model_global_positions[1]));
-    SceneObject obj_3("dark_wood_octahedron", dark_wood_octahedron, Transform(model_global_positions[2]));
+    auto obj_1 = std::make_unique<SceneObject>("gold_cube", gold_cube, Transform(model_global_positions[0]));
+    auto obj_2 = std::make_unique<SceneObject>("marble_pyramid", marble_pyramid, Transform(model_global_positions[1]));
+    auto obj_3 = std::make_unique<SceneObject>("dark_wood_octahedron", dark_wood_octahedron, Transform(model_global_positions[2]));
 
-    SceneObject obj_4("scrap_robot", scrap_robot, Transform(model_global_positions[3]));
-    SceneObject obj_5("starfighter", starfighter, Transform(model_global_positions[4]));
-    SceneObject obj_6("treasure_chest", treasure_chest, Transform(model_global_positions[5]));
+    auto obj_4 = std::make_unique<SceneObject>("scrap_robot", scrap_robot, Transform(model_global_positions[3]));
+    auto obj_5 = std::make_unique<SceneObject>("starfighter", starfighter, Transform(model_global_positions[4]));
+    auto obj_6 = std::make_unique<SceneObject>("treasure_chest", treasure_chest, Transform(model_global_positions[5]));
 
-    SceneObject obj_7("Test_cube", cube, Transform(glm::vec3(0.0f, 10.0f, -1.0f)));
-    SceneObject obj_8("Test_torus", torus, Transform(glm::vec3(3.0f, 10.0f, -1.0f)));
-    SceneObject obj_9("Test_plane", plane, Transform(glm::vec3(6.0f, 10.0f, -1.0f)));
-    SceneObject obj_10("Test_sphere", sphere, Transform(glm::vec3(9.0f, 10.0f, -1.0f)));
+    auto obj_7 = std::make_unique<SceneObject>("Test_cube", cube, Transform(glm::vec3(0.0f, 10.0f, -1.0f)));
+    auto obj_8 = std::make_unique<SceneObject>("Test_torus", torus, Transform(glm::vec3(3.0f, 10.0f, -1.0f)));
+    auto obj_9 = std::make_unique<SceneObject>("Test_plane", plane, Transform(glm::vec3(6.0f, 10.0f, -1.0f)));
+    auto obj_10 = std::make_unique<SceneObject>("Test_sphere", sphere, Transform(glm::vec3(9.0f, 10.0f, -1.0f)));
 
-    scene.AddObject(obj_1);
-    scene.AddObject(obj_2);
-    scene.AddObject(obj_3);
-    scene.AddObject(obj_4);
-    scene.AddObject(obj_5);
-    scene.AddObject(obj_6);
-    scene.AddObject(obj_7);
-    scene.AddObject(obj_8);
-    scene.AddObject(obj_9);
-    scene.AddObject(obj_10);
+    scene.AddObject(std::move(obj_1));
+    scene.AddObject(std::move(obj_2));
+    scene.AddObject(std::move(obj_3));
+    scene.AddObject(std::move(obj_4));
+    scene.AddObject(std::move(obj_5));
+    scene.AddObject(std::move(obj_6));
+    scene.AddObject(std::move(obj_7));
+    scene.AddObject(std::move(obj_8));
+    scene.AddObject(std::move(obj_9));
+    scene.AddObject(std::move(obj_10));
+
+    // TODO: create Model constructor without material
+    auto light_cube = std::make_shared<Model>(PrimitiveFactory::CreateCube(), gold);
 
     glm::vec3 point_light_positions[] = {
         glm::vec3(3.0f,  3.0f,  3.0f),
@@ -95,19 +98,19 @@ void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manag
 
     for (int i = 0; i < 4; ++i)
     {
-        PointLight light;
+        auto light = std::make_unique<PointLight>("PointLight", light_cube);
 
-        light.position = point_light_positions[i];
+        light->SetTransform(Transform(point_light_positions[i], glm::vec3(0.0f), glm::vec3(0.25f)));
 
-        light.ambient = point_light_colors[i] * 0.02f;
-        light.diffuse = point_light_colors[i] * 0.8f;
-        light.specular = point_light_colors[i] * 1.0f;
+        light->ambient = point_light_colors[i] * 0.02f;
+        light->diffuse = point_light_colors[i] * 0.8f;
+        light->specular = point_light_colors[i] * 1.0f;
 
-        light.constant = 1.0f;
-        light.linear = 0.09f;
-        light.quadratic = 0.032f;
+        light->constant = 1.0f;
+        light->linear = 0.09f;
+        light->quadratic = 0.032f;
 
-        scene.AddPointLight(light);
+        scene.AddObject(std::move(light));
     }
 
     glm::vec3 spot_light_positions[] = {
@@ -144,29 +147,26 @@ void SceneBuilder::BuildDefaultScene(Scene& scene, TextureManager& texture_manag
 
     for (int i = 0; i < 3; ++i)
     {
-        SpotLight light;
+        auto light = std::make_unique<SpotLight>("SpotLight", light_cube);
 
-        light.position = spot_light_positions[i];
-        light.direction = spot_light_directions[i];
+        light->SetTransform(Transform(spot_light_positions[i], glm::vec3(0.0f), glm::vec3(0.25f)));
+        light->direction = spot_light_directions[i];
 
-        light.ambient = spot_light_colors[i] * 0.02f;
-        light.diffuse = spot_light_colors[i] * 0.8f;
-        light.specular = spot_light_colors[i] * 1.0f;
+        light->ambient = spot_light_colors[i] * 0.02f;
+        light->diffuse = spot_light_colors[i] * 0.8f;
+        light->specular = spot_light_colors[i] * 1.0f;
 
-        light.constant = 1.0f;
-        light.linear = 0.09f;
-        light.quadratic = 0.032f;
+        light->constant = 1.0f;
+        light->linear = 0.09f;
+        light->quadratic = 0.032f;
 
-        light.cut_off = spot_light_cutoffs[i];
-        light.outer_cut_off = spot_light_outer_cutoffs[i];
+        light->cut_off = spot_light_cutoffs[i];
+        light->outer_cut_off = spot_light_outer_cutoffs[i];
 
-        scene.AddSpotLight(light);
+        scene.AddObject(std::move(light));
     }
 
-    // Light visualization mesh
-    scene.SetLightMesh(
-        std::make_unique<Mesh>(PrimitiveFactory::CreateCube())
-    );
+    // Without Directional Light
 }
 
 void SceneBuilder::ImportModelOnScene(Scene& scene, const std::string& model_path, TextureManager& texture_manager) 
@@ -185,8 +185,8 @@ void SceneBuilder::ImportModelOnScene(Scene& scene, const std::string& model_pat
     auto it = model_path.rfind('/');
     auto it2 = model_path.rfind('.');
     std::string obj_name = model_path.substr(it + 1, (it2 - it - 1));
-    SceneObject obj(obj_name, model, Transform(glm::vec3(0.0f))); // TODO: think about naming
-    scene.AddObject(obj);
+    auto obj = std::make_unique<SceneObject>(obj_name, model, Transform(glm::vec3(0.0f))); // TODO: think about naming
+    scene.AddObject(std::move(obj));
 }
 
 void SceneBuilder::AddPrimitiveOnScene(Scene& scene, const std::string& prim_type, TextureManager& texture_manager) 
@@ -223,9 +223,13 @@ void SceneBuilder::AddPrimitiveOnScene(Scene& scene, const std::string& prim_typ
         prim = std::make_shared<Model>(PrimitiveFactory::CreatePlane(), dark_wood);
         name = "Plane";
     }
+    else 
+    {
+        return;
+    }
 
-    SceneObject obj(name, prim, Transform(glm::vec3(0.0f)));
-    scene.AddObject(obj);
+    auto obj = std::make_unique<SceneObject>(name, prim, Transform(glm::vec3(0.0f)));
+    scene.AddObject(std::move(obj));
 }
 
 void SceneBuilder::AddLightOnScene(Scene& scene, const std::string& light_type) 
@@ -233,18 +237,18 @@ void SceneBuilder::AddLightOnScene(Scene& scene, const std::string& light_type)
     glm::vec3 light_color(1.0f);
     if (light_type == "point") 
     {
-        PointLight light;
+        auto light = std::make_unique<PointLight>();
 
-        light.position = glm::vec3(0.0f);
+        light->SetTransform(glm::vec3(0.0f));
 
-        light.ambient = light_color * 0.02f;
-        light.diffuse = light_color * 0.8f;
-        light.specular = light_color * 1.0f;
+        light->ambient = light_color * 0.02f;
+        light->diffuse = light_color * 0.8f;
+        light->specular = light_color * 1.0f;
 
-        light.constant = 1.0f;
-        light.linear = 0.09f;
-        light.quadratic = 0.032f;
+        light->constant = 1.0f;
+        light->linear = 0.09f;
+        light->quadratic = 0.032f;
 
-        scene.AddPointLight(light);
+        scene.AddObject(std::move(light));
     }
 }

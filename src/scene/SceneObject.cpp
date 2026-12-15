@@ -3,7 +3,7 @@
 SceneObject::SceneObject(const std::string& name, std::shared_ptr<Model> model, const Transform& transform)
 	: m_name(name), m_model(std::move(model)), m_transform(transform)
 {
-	m_id = 0; // TODO: Delegate assignment to the Scene class
+	m_id = 0;
 }
 
 void SceneObject::SetId(uint32_t id) 
@@ -44,4 +44,9 @@ std::shared_ptr<Model> SceneObject::GetModel() const
 std::string_view SceneObject::GetName() const 
 {
 	return m_name;
+}
+
+ObjectType SceneObject::GetType() const 
+{
+	return ObjectType::Mesh;
 }

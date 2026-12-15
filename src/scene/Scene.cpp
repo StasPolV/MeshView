@@ -1,6 +1,7 @@
 #include "Scene.h"
 
 #include <algorithm>
+#include <format>
 
 Scene::Scene(QObject* parent)
 	: QObject(parent)
@@ -23,26 +24,31 @@ void Scene::GenerateUniqueName(SceneObject& obj)
 	m_object_names.insert(new_name);
 }
 
-void Scene::AddObject(SceneObject object) 
+void Scene::AddObject(std::unique_ptr<SceneObject> object) 
 {
+	if (!object) 
+	{
+		return;
+	}
+
 	uint32_t id = m_next_id++;
 
-	object.SetId(id);
+	object->SetId(id);
 
-	GenerateUniqueName(object);
+	GenerateUniqueName(*object);
 
 	m_scene_objects.push_back(std::move(object));
 
-	emit ObjectAdded(m_scene_objects.back());
+	emit ObjectAdded(*m_scene_objects.back());
 }
 
 void Scene::DeleteObject(uint32_t id)
 {
-	auto count = std::erase_if(m_scene_objects, [this, id](const SceneObject& obj) {
-		bool success = (obj.Id() == id);
+	auto count = std::erase_if(m_scene_objects, [this, id](const auto& obj) {
+		bool success = (obj->Id() == id);
 		if (success) 
 		{
-			m_object_names.erase(static_cast<std::string>(obj.GetName()));
+			m_object_names.erase(static_cast<std::string>(obj->GetName()));
 		}
 		return success; });
 
@@ -62,12 +68,12 @@ void Scene::DeleteObjects(const std::vector<uint32_t>& ids)
 	std::vector<uint32_t> deleted_ids;
 
 	std::erase_if(m_scene_objects,
-		[this, &ids, &deleted_ids](const SceneObject& obj)
+		[this, &ids, &deleted_ids](const auto& obj)
 		{
-			if (std::find(ids.begin(), ids.end(), obj.Id()) != ids.end())
+			if (std::find(ids.begin(), ids.end(), obj->Id()) != ids.end())
 			{
-				m_object_names.erase(static_cast<std::string>(obj.GetName()));
-				deleted_ids.push_back(obj.Id());
+				m_object_names.erase(static_cast<std::string>(obj->GetName()));
+				deleted_ids.push_back(obj->Id());
 				return true;
 			}
 
@@ -80,63 +86,27 @@ void Scene::DeleteObjects(const std::vector<uint32_t>& ids)
 	}
 }
 
-void Scene::AddPointLight(const PointLight& light) 
-{
-	m_point_lights.push_back(light);
-}
-
-void Scene::AddSpotLight(const SpotLight& light) 
-{
-	m_spot_lights.push_back(light);
-}
-
-void Scene::DeletePointLight(std::size_t index) 
-{
-	if (index >= m_point_lights.size())
-		return;
-
-	m_point_lights.erase(m_point_lights.begin() + index);
-}
-
-void Scene::DeleteSpotLight(std::size_t index)
-{
-	if (index >= m_spot_lights.size())
-		return;
-
-	m_spot_lights.erase(m_spot_lights.begin() + index);
-}
-
-void Scene::SetDirLight(const DirLight& light) 
-{
-	m_dir_light = light;
-}
-
-void Scene::SetLightMesh(std::unique_ptr<Mesh> mesh)
-{
-	m_light_mesh = std::move(mesh);
-}
-
-const Mesh* Scene::GetLightMesh() const
-{
-	return m_light_mesh.get();
-}
-
-const std::vector<SceneObject>& Scene::GetObjects() const 
+const std::vector<std::unique_ptr<SceneObject>>& Scene::GetObjects() const 
 {
 	return m_scene_objects;
 }
 
-const std::vector<PointLight>& Scene::GetPointLights() const 
+SceneObject* Scene::GetObjectById(uint32_t id)
 {
-	return m_point_lights;
+	auto it = std::find_if(m_scene_objects.begin(), m_scene_objects.end(), [id](const auto& obj)
+		{
+			return obj->Id() == id;
+		});
+
+	return it != m_scene_objects.end() ? it->get() : nullptr;
 }
 
-const std::vector<SpotLight>& Scene::GetSpotLights() const 
+const SceneObject* Scene::GetObjectById(uint32_t id) const
 {
-	return m_spot_lights;
-}
+	auto it = std::find_if(m_scene_objects.begin(), m_scene_objects.end(), [id](const auto& obj)
+		{
+			return obj->Id() == id;
+		});
 
-const DirLight& Scene::GetDirLight() const 
-{
-	return m_dir_light;
+	return it != m_scene_objects.end() ? it->get() : nullptr;
 }

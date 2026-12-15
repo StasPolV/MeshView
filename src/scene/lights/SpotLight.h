@@ -5,7 +5,13 @@
 
 struct SpotLight final : public Light
 {
-	glm::vec3 position{ 0.0f };
+	SpotLight(const std::string& name = "SpotLight", std::shared_ptr<Model> model = nullptr, const Transform& transform = {})
+		: Light(name, std::move(model), transform)
+	{
+	}
+
+	ObjectType GetType() const override { return ObjectType::SpotLight; }
+
 	glm::vec3 direction{ 0.0f, 0.0f, -1.0f };
 
 	float constant{ 1.0f };

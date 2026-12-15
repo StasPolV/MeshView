@@ -7,6 +7,14 @@
 #include "Model.h"
 #include <string_view>
 
+enum class ObjectType 
+{
+	Mesh,
+	DirectionalLight,
+	PointLight,
+	SpotLight
+};
+
 class SceneObject 
 {
 public:
@@ -22,6 +30,9 @@ public:
 	Transform GetTransform() const;
 	std::shared_ptr<Model> GetModel() const;
 	std::string_view GetName() const;
+
+	virtual ~SceneObject() = default;
+	virtual ObjectType GetType() const;
 
 private:
 	uint32_t m_id;

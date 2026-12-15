@@ -31,7 +31,7 @@ SceneOutliner::SceneOutliner(std::shared_ptr<Scene> scene, QWidget* parent)
 				bool ok = false;
 				if (!item || !item->isSelected()) 
 				{
-					return;
+					continue;
 				}
 
 				uint32_t id = item->data(0, Qt::UserRole).toUInt(&ok);
@@ -58,7 +58,7 @@ void SceneOutliner::Rebuild()
 	m_tree->clear();
 	for (const auto& obj : m_cur_scene->GetObjects()) 
 	{
-		AddObject(obj);
+		AddObject(*obj);
 	}
 }
 
