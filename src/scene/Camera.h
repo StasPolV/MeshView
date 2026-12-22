@@ -4,19 +4,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-enum CameraMovement
-{
-	FORWARD,
-	BACKWARD,
-	LEFT,
-	RIGHT,
-	SHIFT
-};
-
 const float YAW = -90.0f;
 const float PITCH = 0.0f;
-const float SPEED = 5.0f;
-const float SENSITIVITY = 0.1f;
 const float ZOOM = 45.0f;
 
 class Camera 
@@ -26,20 +15,20 @@ public:
 
 	glm::mat4 GetViewMatrix() const;
 
-	void ProcessKeyboard(CameraMovement direction, float delta_time);
-	void ProcessMouseMovement(float xoffset, float yoffset, GLboolean constrain_pitch = true);
-	void ProcessMouseScroll(float yoffset);
-
 	float Zoom() const;
 	glm::vec3 Position() const;
 	glm::vec3 Front() const;
-	float Speed() const;
+	glm::vec3 Right() const;
+	float Yaw() const;
+	float Pitch() const;
 
 	void SetPosition(const glm::vec3& position);
-	void SetSpeed(float speed);
+	void SetYaw(float yaw);
+	void SetPitch(float pitch);
+	void SetZoom(float zoom);
 
-private:
 	void UpdateCameraVectors();
+private:
 
 	glm::vec3 m_position;
 	glm::vec3 m_up;
@@ -49,8 +38,5 @@ private:
 
 	float m_yaw;
 	float m_pitch;
-
-	float m_movement_speed;
-	float m_mouse_sensitivity;
 	float m_zoom;
 };

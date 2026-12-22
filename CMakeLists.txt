@@ -63,7 +63,8 @@ add_executable(MeshView src/main.cpp src/gui/MainWindow.h src/gui/MainWindow.cpp
 						src/scene/Transform.h src/scene/SceneObject.cpp src/scene/Scene.h src/scene/Scene.cpp
 						src/scene/PrimitiveFactory.h src/scene/PrimitiveFactory.cpp src/scene/SceneBuilder.h src/scene/SceneBuilder.cpp
 						src/core/ResourceCache.h src/resources/TextureManager.h src/resources/TextureManager.cpp
-						src/gui/SceneOutliner.h src/gui/SceneOutliner.cpp)
+						src/gui/SceneOutliner.h src/gui/SceneOutliner.cpp
+						src/scene/CameraController.h src/scene/FPSCameraController.h src/scene/FPSCameraController.cpp)
 
 target_link_libraries(MeshView PRIVATE Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets glad glm assimp_prebuilt stb_image)
 

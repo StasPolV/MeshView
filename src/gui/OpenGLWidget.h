@@ -3,6 +3,7 @@
 #include "../renderer/Renderer.h"
 #include "../scene/Camera.h"
 #include "../scene/Scene.h"
+#include "../scene/FPSCameraController.h"
 #include "../resources/TextureManager.h"
 #include <QOpenGLWidget>
 #include <QKeyEvent>
@@ -56,6 +57,9 @@ private:
 	std::unique_ptr<Camera> m_camera;
 	std::shared_ptr<Scene> m_cur_scene;
 	std::unique_ptr<TextureManager> m_texture_manager;
+
+	std::unique_ptr<FPSCameraController> m_fps_controller;
+	CameraController* m_active_controller = nullptr;
 
 	ScreenSize m_screen_size;
 

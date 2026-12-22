@@ -37,6 +37,11 @@ void OpenGLWidget::initializeGL()
 
     m_camera = std::make_unique<Camera>(glm::vec3(0.0f, 0.0f, 3.0f));
 
+    m_fps_controller = std::make_unique<FPSCameraController>(*m_camera.get());
+    // create Orbit controller
+
+    m_active_controller = m_fps_controller.get();
+
     m_renderer->Initialize();
 
     m_texture_manager = std::make_unique<TextureManager>();
@@ -115,7 +120,10 @@ void OpenGLWidget::keyReleaseEvent(QKeyEvent* event)
         m_pressed_keys.erase(event->key());
         if (event->key() == Qt::Key_Shift) 
         {
-            m_camera->SetSpeed(m_camera->Speed() * 2.0f);
+            if (m_active_controller == m_fps_controller.get()) 
+            {
+                m_fps_controller->SetSpeed(m_fps_controller->Speed() * 2.0f);
+            }
         }
     }
 
@@ -126,23 +134,26 @@ void OpenGLWidget::ProcessInput()
 {
     if (m_pressed_keys.contains(Qt::Key_W)) 
     {
-        m_camera->ProcessKeyboard(CameraMovement::FORWARD, m_delta_time);
+        m_active_controller->ProcessKeyboard(CameraMovement::FORWARD, m_delta_time);
     }
     if (m_pressed_keys.contains(Qt::Key_S))
     {
-        m_camera->ProcessKeyboard(CameraMovement::BACKWARD, m_delta_time);
+        m_active_controller->ProcessKeyboard(CameraMovement::BACKWARD, m_delta_time);
     }
     if (m_pressed_keys.contains(Qt::Key_A))
     {
-        m_camera->ProcessKeyboard(CameraMovement::LEFT, m_delta_time);
+        m_active_controller->ProcessKeyboard(CameraMovement::LEFT, m_delta_time);
     }
     if (m_pressed_keys.contains(Qt::Key_D))
     {
-        m_camera->ProcessKeyboard(CameraMovement::RIGHT, m_delta_time);
+        m_active_controller->ProcessKeyboard(CameraMovement::RIGHT, m_delta_time);
     }
     if (m_pressed_keys.contains(Qt::Key_Shift))
     {
-        m_camera->SetSpeed(m_camera->Speed() / 2.0f);
+        if (m_active_controller == m_fps_controller.get())
+        {
+            m_fps_controller->SetSpeed(m_fps_controller->Speed() / 2.0f);
+        }
     }
 }
 
@@ -164,7 +175,7 @@ void OpenGLWidget::mouseMoveEvent(QMouseEvent* event)
     const float xoffset = position.x() - center.x();
     const float yoffset = center.y() - position.y();
 
-    m_camera->ProcessMouseMovement(xoffset, yoffset);
+    m_active_controller->ProcessMouseMovement(xoffset, yoffset);
 
     QCursor::setPos(center);
 
@@ -174,7 +185,7 @@ void OpenGLWidget::mouseMoveEvent(QMouseEvent* event)
 void OpenGLWidget::wheelEvent(QWheelEvent* event) 
 {
     float offset = event->angleDelta().y() / 120.0f;
-    m_camera->ProcessMouseScroll(offset);
+    m_active_controller->ProcessMouseScroll(offset);
     event->accept();
 }
 
